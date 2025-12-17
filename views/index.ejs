@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>TechStore - Premium Technology</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="content-wrapper">
+        <header class="header">
+            <div class="container header-content">
+                <a href="/" class="logo">Tech<span>Store</span></a>
+                <form action="/products" method="GET" class="search-container">
+                    <input type="text" name="search" placeholder="Search gadgets...">
+                    <button type="submit"><i class="fas fa-search"></i></button>
+                </form>
+                <a href="/cart" class="cart-icon-btn">
+                    <i class="fas fa-shopping-bag"></i>
+                    <span class="badge"><%= cartCount %></span>
+                </a>
+            </div>
+        </header>
+
+        <section class="hero-banner">
+            <img src="https://images.unsplash.com/photo-1531297484001-80022131f5a1?w=1920">
+            <div class="hero-text">
+                <h1>Beyond Performance</h1>
+                <a href="/products" style="background:white; color:black; padding:18px 50px; text-decoration:none; border-radius:12px; font-weight:800; display:inline-block; margin-top:20px;">Shop Collection</a>
+            </div>
+        </section>
+
+        <main class="container">
+            <% if (locals.message) { %>
+                <div class="alert success"><%= message %></div>
+            <% } %>
+            
+            <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:30px;">
+                <h2 style="font-size:2.5rem; font-weight:900;">Featured Items</h2>
+                <a href="/products" style="color:#6366f1; text-decoration:none; font-weight:800; font-size:1.1rem;">View All <i class="fas fa-arrow-right"></i></a>
+            </div>
+
+            <div class="carousel-wrap">
+                <button class="nav-btn prev" onclick="move(-1)"><i class="fas fa-chevron-left"></i></button>
+                <div class="carousel" id="slider" style="display: flex; gap: 20px; overflow-x: hidden; scroll-behavior: smooth;">
+                    <% products.forEach(p => { %>
+                        <div class="product-card" style="min-width: 280px;">
+                            <div class="img-box"><img src="<%= p.image %>"></div>
+                            <div class="info">
+                                <h3><%= p.name %></h3>
+                                <div class="price-box">
+                                    <span>$<%= p.price %></span>
+                                    <form action="/add-to-cart" method="POST" class="cart-form">
+                                        <input type="hidden" name="id" value="<%= p.id %>">
+                                        <input type="hidden" name="name" value="<%= p.name %>">
+                                        <input type="hidden" name="price" value="<%= p.price %>">
+                                        <input type="hidden" name="image" value="<%= p.image %>">
+                                        <input type="hidden" name="scrollPos" class="scroll-input">
+                                        <button type="submit" class="add-cart-btn"><i class="fas fa-cart-plus"></i></button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    <% }) %>
+                </div>
+                <button class="nav-btn next" onclick="move(1)"><i class="fas fa-chevron-right"></i></button>
+            </div>
+        </main>
+    </div>
+
+    <footer class="footer"><p>&copy; 2025 TechStore Premium. All rights reserved.</p></footer>
+
+    <script>
+        function move(d) { 
+            document.getElementById('slider').scrollBy({left: d * 300, behavior: 'smooth'});
+        }
+
+        document.querySelectorAll('.cart-form').forEach(f => {
+            f.addEventListener('submit', function() { 
+                this.querySelector('.scroll-input').value = window.scrollY; 
+            });
+        });
+
+        const sp = new URLSearchParams(window.location.search).get('sp');
+        if (sp) window.scrollTo(0, parseInt(sp));
+    </script>
+</body>
+</html>

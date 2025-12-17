@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Products - TechStore</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .toast-msg {
+            position: fixed; bottom: 20px; right: 20px; background: #10b981;
+            color: white; padding: 15px 25px; border-radius: 12px;
+            display: none; z-index: 10000; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+    </style>
+</head>
+<body>
+    <div id="addToast" class="toast-msg">Added to cart!</div>
+
+    <header class="header">
+        <div class="container header-content">
+            <a href="/" class="logo">Tech<span>Store</span></a>
+            <form action="/products" method="GET" class="search-container">
+                <input type="text" name="search" placeholder="Search gadgets..." value="<%= locals.search || '' %>">
+                <button type="submit"><i class="fas fa-search"></i></button>
+            </form>
+            <a href="/cart" class="cart-icon-btn">
+                <i class="fas fa-shopping-bag"></i>
+                <span class="badge"><%= cartCount %></span>
+            </a>
+        </div>
+    </header>
+
+    <main class="container" style="padding-top:40px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:30px;">
+            <h2 style="font-weight:800; font-size:2.2rem;">All Products</h2>
+            <form action="/products" method="GET">
+                <input type="hidden" name="search" value="<%= locals.search || '' %>">
+                <select name="sort" onchange="this.form.submit()" style="padding:10px; border-radius:10px; border:1px solid #e2e8f0; font-weight:600;">
+                    <option value="default" <%= locals.sort === 'default' ? 'selected' : '' %>>Default Sorting</option>
+                    <option value="asc" <%= locals.sort === 'asc' ? 'selected' : '' %>>Price: Low to High</option>
+                    <option value="desc" <%= locals.sort === 'desc' ? 'selected' : '' %>>Price: High to Low</option>
+                </select>
+            </form>
+        </div>
+
+        <div class="product-grid">
+            <% products.forEach(p => { %>
+                <div class="product-card">
+                    <div class="img-box"><img src="<%= p.image %>" onerror="this.src='https://placehold.co/400x300'"></div>
+                    <div class="info">
+                        <h3><%= p.name %></h3>
+                        <div class="price-box">
+                            <span>$<%= p.price %></span>
+                            <form action="/add-to-cart" method="POST" class="add-form">
+                                <input type="hidden" name="id" value="<%= p.id %>">
+                                <input type="hidden" name="name" value="<%= p.name %>">
+                                <input type="hidden" name="price" value="<%= p.price %>">
+                                <input type="hidden" name="image" value="<%= p.image %>">
+                                <input type="hidden" name="scrollPos" class="scroll-input">
+                                <button type="submit" class="add-cart-btn"><i class="fas fa-cart-plus"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            <% }) %>
+        </div>
+    </main>
+
+    <script>
+        document.querySelectorAll('.add-form').forEach(f => {
+            f.addEventListener('submit', function() {
+                this.querySelector('.scroll-input').value = window.scrollY;
+            });
+        });
+
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('added')) {
+            const toast = document.getElementById('addToast');
+            toast.style.display = 'block';
+            setTimeout(() => toast.style.display = 'none', 3000);
+        }
+        
+        const sp = urlParams.get('sp');
+        if (sp) window.scrollTo(0, parseInt(sp));
+    </script>
+</body>
+</html>
